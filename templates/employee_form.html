@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+        <div class="d-flex align-items-center justify-content-between mb-3">
+            <h2 class="mb-0">{{ 'Add Employee' if mode == 'add' else 'Update Employee' }}</h2>
+            <a href="{{ url_for('dashboard') }}" class="btn btn-outline-secondary">Back to Dashboard</a>
+        </div>
+
+        <div class="card app-card shadow-sm border-0">
+            <div class="card-body p-4">
+                <form method="post" class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label" for="first_name">First Name</label>
+                        <input class="form-control" id="first_name" name="first_name" required value="{{ employee.first_name if employee else '' }}">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" for="last_name">Last Name</label>
+                        <input class="form-control" id="last_name" name="last_name" required value="{{ employee.last_name if employee else '' }}">
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label" for="username">Username</label>
+                        <input class="form-control" id="username" name="username" required value="{{ employee.username if employee else '' }}">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" for="password">Password {{ '(Leave blank to keep unchanged)' if mode == 'edit' else '' }}</label>
+                        <input type="password" class="form-control" id="password" name="password" {{ 'required' if mode == 'add' else '' }}>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label" for="email">Email</label>
+                        <input type="email" class="form-control" id="email" name="email" required value="{{ employee.email if employee else '' }}">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" for="mobile">Mobile</label>
+                        <input class="form-control" id="mobile" name="mobile" required value="{{ employee.mobile if employee else '' }}">
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label" for="dept_id">Department</label>
+                        <select class="form-select" id="dept_id" name="dept_id" required>
+                            <option value="">Select Department</option>
+                            {% for dept in departments %}
+                                <option value="{{ dept.dept_id }}" {% if employee and employee.dept_id == dept.dept_id %}selected{% endif %}>
+                                    {{ dept.name }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label" for="role_id">Role</label>
+                        <select class="form-select" id="role_id" name="role_id" required>
+                            <option value="">Select Role</option>
+                            {% for role in roles %}
+                                <option value="{{ role.role_id }}" {% if employee and employee.role_id == role.role_id %}selected{% endif %}>
+                                    {{ role.name }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label" for="reporting_manager_id">Reporting Manager</label>
+                        <select class="form-select" id="reporting_manager_id" name="reporting_manager_id">
+                            <option value="">No Manager</option>
+                            {% for manager in managers %}
+                                <option value="{{ manager.employee_id }}" {% if employee and employee.reporting_manager_id == manager.employee_id %}selected{% endif %}>
+                                    {{ manager.full_name() }} ({{ manager.role.name }})
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label" for="date_of_joining">Date of Joining</label>
+                        <input type="date" class="form-control" id="date_of_joining" name="date_of_joining" required value="{{ employee.date_of_joining.isoformat() if employee else '' }}">
+                    </div>
+
+                    <div class="col-12 mt-2">
+                        <button type="submit" class="btn btn-primary px-4">{{ 'Add Employee' if mode == 'add' else 'Update Employee' }}</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

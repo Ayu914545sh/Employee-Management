@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex flex-wrap align-items-center justify-content-between mb-4 gap-2">
+    <div>
+        <h2 class="mb-1">Employee Dashboard</h2>
+        <p class="text-muted mb-0">Welcome, {{ user.full_name() }} ({{ user.role.name }})</p>
+    </div>
+    <a href="{{ url_for('add_employee') }}" class="btn btn-primary">+ Add Employee</a>
+</div>
+
+<div class="card app-card shadow-sm border-0">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Username</th>
+                        <th>Email</th>
+                        <th>Mobile</th>
+                        <th>Department</th>
+                        <th>Role</th>
+                        <th>Manager</th>
+                        <th>Date of Joining</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if employees %}
+                        {% for employee in employees %}
+                            <tr>
+                                <td>{{ employee.employee_id }}</td>
+                                <td>{{ employee.full_name() }}</td>
+                                <td>{{ employee.username }}</td>
+                                <td>{{ employee.email }}</td>
+                                <td>{{ employee.mobile }}</td>
+                                <td>{{ employee.department.name }}</td>
+                                <td>{{ employee.role.name }}</td>
+                                <td>
+                                    {% if employee.reporting_manager %}
+                                        {{ employee.reporting_manager.full_name() }}
+                                    {% else %}
+                                        -
+                                    {% endif %}
+                                </td>
+                                <td>{{ employee.date_of_joining.strftime('%d-%b-%Y') }}</td>
+                                <td class="text-end">
+                                    <a href="{{ url_for('update_employee', employee_id=employee.employee_id) }}" class="btn btn-sm btn-outline-primary">Edit</a>
+                                    {% if employee.username != 'admin' %}
+                                    <form method="post" action="{{ url_for('delete_employee', employee_id=employee.employee_id) }}" class="d-inline" onsubmit="return confirm('Delete this employee?');">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                                    </form>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="10" class="text-center text-muted py-4">No employees found.</td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
